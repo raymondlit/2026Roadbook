@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026摩旅夏至西行记最终版 | 20天8656公里 | 南疆进·北疆出·穿内蒙·过山西</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 保持原有的CSS样式不变 */
+        :root {
+            --primary: #4fc3f7;
+            --primary-light: #e1f5fe;
+            --primary-dark: #0288d1;
+            --accent: #00bcd4;
+            --text: #37474f;
+            --text-light: #78909c;
+            --bg: #f0f9ff;
+            --card: #ffffff;
+            --shadow: 0 4px 20px rgba(79, 195, 247, 0.15);
+            --budget: #ff9800;
+            --budget-light: #fff3e0;
+            --phase1: #4fc3f7;
+            --phase2: #9c27b0;
+            --phase3: #ff9800;
+            --phase4: #4caf50;
+            --phase5: #f44336;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Noto Sans SC', sans-serif; 
+            background: var(--bg); 
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4fc3f7 0%, #0288d1 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        .header h1 { 
+            font-size: 28px; 
+            font-weight: 700;
+            margin-bottom: 5px;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header .subtitle { 
+            font-size: 14px; 
+            opacity: 0.95;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            position: relative;
+            flex-wrap: wrap;
+        }
+        .stat-item { 
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            min-width: 110px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .stat-item.budget {
+            background: rgba(255, 152, 0, 0.3);
+            border: 1px solid rgba(255, 152, 0, 0.5);
+        }
+        .stat-item.budget:hover {
+            background: rgba(255, 152, 0, 0.4);
+        }
+        .stat-value { 
+            font-size: 28px; 
+            font-weight: 700; 
+            color: white;
+            line-height: 1;
+        }
+        .stat-item.budget .stat-value {
+            color: #fff3e0;
+        }
+        .stat-label { 
+            font-size: 12px; 
+            opacity: 0.9;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        /* 新增：高德路书容器样式 */
+        .gaode-roadbook-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e1f5fe;
+        }
+        
+        .roadbook-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .roadbook-title::before {
+            content: '🗺️';
+            font-size: 18px;
+        }
+        
+        .roadbook-frame {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .roadbook-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, #4fc3f7 0%, #0288d1 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .roadbook-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+        
+        .roadbook-note {
+            font-size: 12px;
+            color: var(--text-light);
+            text-align: center;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        /* 路线说明板块 */
+        .route-summary-panel {
+            background: white;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            max-width: 1200px;
+            border: 1px solid #e1f5fe;
+        }
+        
+        .route-summary-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .route-summary-title::before {
+            content: '🗺️';
+        }
+        
+        .route-phases {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .route-phase {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+        
+        .phase-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        
+        .phase-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .phase-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .phase-details {
+            font-size: 12px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+        
+        .route-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e1f5fe;
+        }
+        
+        .route-stat {
+            text-align: center;
+        }
+        
+        .route-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        
+        .route-stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .phase-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .phase-tag {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        .phase-1 { background: var(--phase1); }
+        .phase-2 { background: var(--phase2); }
+        .phase-3 { background: var(--phase3); }
+        .phase-4 { background: var(--phase4); }
+        .phase-5 { background: var(--phase5); }
+
+        .main-container { 
+            display: flex; 
+            height: calc(100vh - 340px);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .sidebar { 
+            width: 420px; 
+            background: var(--card); 
+            overflow-y: auto;
+            border-right: 1px solid #e1f5fe;
+            box-shadow: 4px 0 15px rgba(79, 195, 247, 0.1);
+            border-radius: 0 0 0 12px;
+        }
+
+        .map-container { 
+            flex: 1; 
+            position: relative;
+            background: var(--primary-light);
+            display: flex;
+            border-radius: 0 0 12px 0;
+            overflow: hidden;
+        }
+        #map { 
+            width: 100%; 
+            height: 100%;
+        }
+        
+        .attractions-sidebar {
+            width: 380px;
+            background: white;
+            border-left: 1px solid #e1f5fe;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .attractions-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .attractions-title::before {
+            content: '🏞️';
+            font-size: 18px;
+        }
+        
+        .attraction-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #e1f5fe;
+            padding: 15px;
+        }
+        
+        .attraction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .attraction-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .attraction-desc {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .attraction-features {
+            font-size: 12px;
+            color: #ff9800;
+            margin: 8px 0;
+            padding: 8px;
+            background: #fff8e1;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+        
+        .attraction-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .attraction-tag {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 15px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+        
+        .show-on-map-btn {
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: #4fc3f7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .show-on-map-btn:hover {
+            background: #0288d1;
+            transform: translateY(-2px);
+        }
+        
+        .no-attractions {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        .no-attractions::before {
+            content: '🗺️';
+            font-size: 40px;
+            display: block;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .section-title {
+            background: linear-gradient(90deg, var(--primary-light) 0%, #ffffff 100%);
+            color: var(--primary-dark);
+            padding: 15px 20px;
+            font-weight: 700;
+            font-size: 14px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .day-card {
+            border-bottom: 1px solid #e1f5fe;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .day-card:hover { 
+            background: var(--primary-light);
+            transform: translateX(5px);
+        }
+        .day-card.active {
+            background: linear-gradient(90deg, #e1f5fe 0%, #ffffff 100%);
+            border-left: 4px solid var(--primary-dark);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .day-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .day-number {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(79, 195, 247, 0.4);
+        }
+        .day-card.active .day-number { 
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .day-route {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .day-route small {
+            display: block;
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .distance-badge {
+            background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(79, 195, 247, 0.3);
+        }
+        .distance-badge.long {
+            background: linear-gradient(135deg, #ff8a65 0%, #f4511e 100%);
+        }
+        .distance-badge.short {
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+        }
+
+        .day-content { 
+            padding: 0 20px 20px; 
+            display: none;
+        }
+        .day-card.active .day-content { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .info-card {
+            background: var(--primary-light);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+        }
+        .info-card.spot { 
+            background: #e8f5e9; 
+            border-color: #66bb6a;
+        }
+        .info-card.hotel { 
+            background: #fff3e0; 
+            border-color: #ffa726;
+        }
+        .info-card.warning { 
+            background: #ffebee; 
+            border-color: #ef5350;
+        }
+        .info-card.tips { 
+            background: #fff8e1; 
+            border-color: #ffb300;
+        }
+        .info-card.phase {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+            grid-column: span 2;
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-card.spot .info-label { color: #2e7d32; }
+        .info-card.hotel .info-label { color: #ef6c00; }
+        .info-card.warning .info-label { color: #c62828; }
+        .info-card.tips .info-label { color: #ff8f00; }
+        .info-card.phase .info-label { color: #7b1fa2; }
+
+        .info-text {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .info-text small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .tag {
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 15px;
+            background: white;
+            color: var(--primary-dark);
+            border: 1px solid #b3e5fc;
+            font-weight: 500;
+        }
+        .tag:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* 预算弹窗样式 */
+        .budget-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .budget-modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .budget-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .budget-header {
+            background: linear-gradient(135deg, var(--budget) 0%, #ff8a00 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .budget-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .budget-header .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .budget-body {
+            padding: 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .budget-total {
+            background: var(--budget-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 2px solid var(--budget);
+        }
+        .budget-total-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--budget);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        .budget-total-label {
+            font-size: 14px;
+            color: var(--text);
+            font-weight: 500;
+        }
+        .budget-total-detail {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 8px;
+        }
+
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        .budget-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .budget-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .budget-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .budget-icon.fuel { background: #e3f2fd; color: #1976d2; }
+        .budget-icon.hotel { background: #fff3e0; color: #ef6c00; }
+        .budget-icon.food { background: #e8f5e9; color: #388e3c; }
+        .budget-icon.ticket { background: #f3e5f5; color: #7b1fa2; }
+        .budget-icon.maintenance { background: #e0f2f1; color: #00796b; }
+        .budget-icon.gear { background: #fff8e1; color: #ff8f00; }
+        .budget-icon.emergency { background: #ffebee; color: #d32f2f; }
+
+        .budget-category {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+        }
+        .budget-category-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 3px;
+        }
+
+        .budget-amount {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .budget-note {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .budget-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .budget-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+            .sidebar {
+                width: 100%;
+                height: 50vh;
+            }
+            .map-container {
+                width: 100%;
+                height: 50vh;
+                flex-direction: column;
+            }
+            .attractions-sidebar {
+                width: 100%;
+                height: 40vh;
+            }
+            .route-phases {
+                flex-direction: column;
+            }
+            .gaode-roadbook-container {
+                margin: 20px;
+                padding: 15px;
+            }
+            .roadbook-frame {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container { 
+                flex-direction: column; 
+                height: auto;
+            }
+            .sidebar { 
+                width: 100%; 
+                height: 50vh; 
+            }
+            .map-container { 
+                height: 50vh; 
+                flex-direction: column;
+            }
+            .attractions-sidebar {
+                width: 100%;
+                height: 40vh;
+                padding: 15px;
+            }
+            .content-grid { 
+                grid-template-columns: 1fr; 
+            }
+            .stats-bar { 
+                gap: 15px; 
+            }
+            .stat-item { 
+                padding: 10px 15px; 
+                min-width: 90px; 
+            }
+            .budget-content {
+                width: 95%;
+                margin: 10px;
+            }
+            .phase-indicator {
+                gap: 5px;
+            }
+            .phase-tag {
+                padding: 4px 10px;
+                font-size: 10px;
+            }
+            .route-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .gaode-roadbook-container {
+                margin: 15px;
+                padding: 12px;
+            }
+            .roadbook-frame {
+                height: 300px;
+            }
+            .roadbook-link {
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="header">
+        <h1>🏍️ 2026摩旅夏至西行记最终版</h1>
+        <div class="subtitle">2026.6.8 - 6.27 | 南疆进 · 北疆出 · 穿内蒙 · 过山西 | 全程8656公里</div>
+        
+        <div class="phase-indicator">
+            <div class="phase-tag phase-1">第一阶段：陕甘黄土高原</div>
+            <div class="phase-tag phase-2">第二阶段：青藏高原与无人区</div>
+            <div class="phase-tag phase-3">第三阶段：南疆沙漠风情</div>
+            <div class="phase-tag phase-4">第四阶段：北疆天山廊道</div>
+            <div class="phase-tag phase-5">第五阶段：内蒙草原与归程</div>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value">20</div>
+                <div class="stat-label">天</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">8,656</div>
+                <div class="stat-label">公里</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">433</div>
+                <div class="stat-label">日均km</div>
+            </div>
+            <div class="stat-item budget" id="budget-trigger">
+                <div class="stat-value">￥9,597</div>
+                <div class="stat-label">总预算</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 路线说明板块 -->
+    <div class="route-summary-panel">
+        <div class="route-summary-title">🗺️ 全程路线说明</div>
+        
+        <div class="route-phases">
+            <div class="route-phase" style="border-color: #4fc3f7; background: #f0f9ff;">
+                <div class="phase-header">
+                    <div class="phase-color" style="background: #4fc3f7;"></div>
+                    <div class="phase-name">第一阶段：陕甘黄土高原段</div>
+                </div>
+                <div class="phase-details">
+                    <strong>行程：</strong>Day 1-3 | 1243公里<br>
+                    <strong>核心：</strong>药王山、陈炉古镇、六盘山<br>
+                    <strong>路线：</strong>洛阳 → 铜川 → 定西 → 西宁
+                </div>
+            </div>
+            
+            <div class="route-phase" style="border-color: #9c27b0; background: #f3e5f5;">
+                <div class="phase-header">
+                    <div class="phase-color" style="background: #9c27b0;"></div>
+                    <div class="phase-name">第二阶段：青藏高原与无人区</div>
+                </div>
+                <div class="phase-details">
+                    <strong>行程：</strong>Day 4-7 | 1585公里<br>
+                    <strong>核心：</strong>青海湖、315国道、茫崖翡翠湖<br>
+                    <strong>路线：</strong>西宁 → 茶卡镇 → 大柴旦 → 茫崖 → 若羌
+                </div>
+            </div>
+            
+            <div class="route-phase" style="border-color: #ff9800; background: #fff3e0;">
+                <div class="phase-header">
+                    <div class="phase-color" style="background: #ff9800;"></div>
+                    <div class="phase-name">第三阶段：南疆沙漠风情</div>
+                </div>
+                <div class="phase-details">
+                    <strong>行程：</strong>Day 8-11 | 1468公里<br>
+                    <strong>核心：</strong>沙漠公路、和田、喀什古城<br>
+                    <strong>路线：</strong>若羌 → 民丰 → 和田 → 喀什
+                </div>
+            </div>
+            
+            <div class="route-phase" style="border-color: #4caf50; background: #e8f5e9;">
+                <div class="phase-header">
+                    <div class="phase-color" style="background: #4caf50;"></div>
+                    <div class="phase-name">第四阶段：北疆天山廊道</div>
+                </div>
+                <div class="phase-details">
+                    <strong>行程：</strong>Day 12-16 | 1952公里<br>
+                    <strong>核心：</strong>独库公路、巴音布鲁克、吐鲁番<br>
+                    <strong>路线：</strong>喀什 → 阿克苏 → 库车 → 巴音布鲁克 → 奎屯 → 吐鲁番
+                </div>
+            </div>
+            
+            <div class="route-phase" style="border-color: #f44336; background: #ffebee;">
+                <div class="phase-header">
+                    <div class="phase-color" style="background: #f44336;"></div>
+                    <div class="phase-name">第五阶段：内蒙草原与归程</div>
+                </div>
+                <div class="phase-details">
+                    <strong>行程：</strong>Day 17-20 | 2408公里<br>
+                    <strong>核心：</strong>额济纳胡杨林、大同云冈石窟<br>
+                    <strong>路线：</strong>吐鲁番 → 额济纳旗 → 巴彦淖尔 → 大同 → 洛阳
+                </div>
+            </div>
+        </div>
+        
+        <div class="route-stats">
+            <div class="route-stat">
+                <div class="route-stat-value">8,656公里</div>
+                <div class="route-stat-label">总里程</div>
+            </div>
+            <div class="route-stat">
+                <div class="route-stat-value">433公里</div>
+                <div class="route-stat-label">日均里程</div>
+            </div>
+            <div class="route-stat">
+                <div class="route-stat-value">8省份</div>
+                <div class="route-stat-label">跨越省份</div>
+            </div>
+            <div class="route-stat">
+                <div class="route-stat-value">约4000米</div>
+                <div class="route-stat-label">最高海拔</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- 左侧行程列表保持不变 -->
+        <div class="sidebar">
+            <div class="section-title">第一阶段：陕甘黄土高原段 (Day 1-3)</div>
+
+            <!-- Day 1 -->
+            <div class="day-card active" data-day="1" data-lat="34.9" data-lng="108.9" data-attractions="day1">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">1</div>
+                        <div class="day-route">
+                            洛阳 → 铜川
+                            <small>连霍高速 · 黄土高原 · 药王山</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">410km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card phase">
+                            <div class="info-label">🚩 第一阶段：陕甘黄土高原段</div>
+                            <div class="info-text">行程：1243公里 | 核心：药王山、陈炉古镇、六盘山</div>
+                        </div>
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">药王山 · 陈炉古镇<small>孙思邈隐居地，千年陶瓷古镇</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">铜川市区酒店<small>选择丰富，价格实惠，方便次日出发</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">连霍高速</span>
+                        <span class="tag">适应日</span>
+                        <span class="tag">黄土高原</span>
+                        <span class="tag">行程调整</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 2-20 保持不变 -->
+            <!-- ... 为节省空间，Day 2-20的代码保持不变 ... -->
+            <!-- Day 2 -->
+            <div class="day-card" data-day="2" data-lat="35.58" data-lng="104.62" data-attractions="day2">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">2</div>
+                        <div class="day-route">
+                            铜川 → 定西
+                            <small>翻越六盘山 · 红军长征路</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">507km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">六盘山国家森林公园<small>高原绿岛，红军长征纪念地</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">定西市区酒店<small>安定区，价格约¥135-180</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">青兰高速</span>
+                        <span class="tag">山路弯道</span>
+                        <span class="tag">长距离日</span>
+                        <span class="tag">红色旅游</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 3 -->
+            <div class="day-card" data-day="3" data-lat="36.6" data-lng="101.8" data-attractions="day3">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">3</div>
+                        <div class="day-route">
+                            定西 → 西宁
+                            <small>黄河第一桥 · 进入青藏高原门户</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">326km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">黄河铁桥（中山桥）<small>百年历史，黄河第一座永久性桥梁</small></div>
+                        </div>
+                        <div class="info-card tips">
+                            <div class="info-label">⚠️ 高原适应</div>
+                            <div class="info-text">海拔2260米，注意行动放缓<small>多喝水，避免剧烈运动，为明日更高海拔做准备</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">全程高速</span>
+                        <span class="tag">省会城市</span>
+                        <span class="tag">海拔适应</span>
+                        <span class="tag">高原门户</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">第二阶段：青藏高原与无人区穿越 (Day 4-7)</div>
+
+            <!-- Day 4 -->
+            <div class="day-card" data-day="4" data-lat="36.4" data-lng="99.0" data-attractions="day4">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">4</div>
+                        <div class="day-route">
+                            西宁 → 茶卡镇
+                            <small>青海湖 · 茶卡盐湖 · 环湖西路</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">298km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card phase">
+                            <div class="info-label">🚩 第二阶段：青藏高原与无人区</div>
+                            <div class="info-text">行程：1585公里 | 核心：青海湖、315国道、茫崖翡翠湖</div>
+                        </div>
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">青海湖 · 茶卡盐湖<small>中国最大内陆咸水湖，天空之镜</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">茶卡镇民宿/酒店<small>方便次日游览盐湖，价格约¥160-250</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">国道109</span>
+                        <span class="tag">海拔3200m</span>
+                        <span class="tag">高原湖泊</span>
+                        <span class="tag">摄影圣地</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 5 -->
+            <div class="day-card" data-day="5" data-lat="37.3" data-lng="95.3" data-attractions="day5">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">5</div>
+                        <div class="day-route">
+                            茶卡镇 → 大柴旦
+                            <small>柴达木盆地 · 戈壁雅丹地貌</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">399km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">柴达木盆地 · 南八仙雅丹<small>世界最大雅丹地貌群，风蚀奇观</small></div>
+                        </div>
+                        <div class="info-card warning">
+                            <div class="info-label">⚠️ 重要准备</div>
+                            <div class="info-text">明日550km无人区<small>必须满油+备用油桶，检查车辆状况</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">柳格高速</span>
+                        <span class="tag">无人区前哨</span>
+                        <span class="tag">备油准备</span>
+                        <span class="tag">地质奇观</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 6 -->
+            <div class="day-card" data-day="6" data-lat="38.3" data-lng="90.9" data-attractions="day6">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">6</div>
+                        <div class="day-route">
+                            大柴旦 → 茫崖
+                            <small>⚠️ 550km无加油站 · 315国道火星公路</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge long">504km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 沿途景观</div>
+                            <div class="info-text">U型公路 · 水上雅丹 · 俄博梁<small>网红打卡点，火星地貌景观</small></div>
+                        </div>
+                        <div class="info-card warning">
+                            <div class="info-label">⚠️ 危险路段</div>
+                            <div class="info-text">全程无加油站无信号<small>必须携带15L备用油，早6点出发，结伴而行</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">无人区穿越</span>
+                        <span class="tag">无信号</span>
+                        <span class="tag">备油!</span>
+                        <span class="tag">超长里程</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 7 -->
+            <div class="day-card" data-day="7" data-lat="38.9" data-lng="85.5" data-attractions="day7">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">7</div>
+                        <div class="day-route">
+                            茫崖 → 若羌
+                            <small>阿尔金山 · 入疆第一关 · 恶魔之眼</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">384km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">茫崖翡翠湖 · 艾肯泉<small>比大柴旦更纯净，恶魔之眼地热奇观</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">若羌楼兰宾馆<small>¥120-180，入疆检查站多，提前备好证件</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">G315</span>
+                        <span class="tag">入疆检查</span>
+                        <span class="tag">阿尔金山</span>
+                        <span class="tag">地热奇观</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">第三阶段：南疆沙漠风情 (Day 8-11)</div>
+
+            <!-- Day 8 -->
+            <div class="day-card" data-day="8" data-lat="37.1" data-lng="82.7" data-attractions="day8">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">8</div>
+                        <div class="day-route">
+                            若羌 → 民丰
+                            <small>塔克拉玛干沙漠南缘 · 沙漠公路</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge long">584km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card phase">
+                            <div class="info-label">🚩 第三阶段：南疆沙漠风情</div>
+                            <div class="info-text">行程：1468公里 | 核心：沙漠公路、和田、喀什古城</div>
+                        </div>
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心体验</div>
+                            <div class="info-text">塔克拉玛干沙漠公路<small>世界第二大流动沙漠，浩瀚沙海景观</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">民丰宾馆<small>沙漠边缘小县城，价格实惠，约¥100-150</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">沙漠高速</span>
+                        <span class="tag">长途日</span>
+                        <span class="tag">世界第二大沙漠</span>
+                        <span class="tag">工程奇迹</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 9 -->
+            <div class="day-card" data-day="9" data-lat="37.1" data-lng="79.9" data-attractions="day9">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">9</div>
+                        <div class="day-route">
+                            民丰 → 和田
+                            <small>昆仑山北麓 · 玉石之都 · 烤鸽子</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge short">294km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">和田玉石巴扎<small>中国最大玉石交易市场，淘玉需谨慎</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">和田温州大酒店<small>市中心位置，¥160-220，设施完善</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">缓冲日</span>
+                        <span class="tag">美食体验</span>
+                        <span class="tag">玉石文化</span>
+                        <span class="tag">购物谨慎</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 10 -->
+            <div class="day-card" data-day="10" data-lat="37.1" data-lng="79.9" data-attractions="day10">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">10</div>
+                        <div class="day-route">
+                            和田休整日
+                            <small>玉龙喀什河 · 车辆保养 · 物资补充</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge short">0km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 可选活动</div>
+                            <div class="info-text">玉龙喀什河捡玉 · 和田博物馆<small>体验捡玉乐趣，了解和田历史文化</small></div>
+                        </div>
+                        <div class="info-card tips">
+                            <div class="info-label">🔄 休整日重点</div>
+                            <div class="info-text">车辆保养检查<small>为后续行程做准备，补充物资，充分休息</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">休整日</span>
+                        <span class="tag">车辆保养</span>
+                        <span class="tag">文化体验</span>
+                        <span class="tag">物资补充</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 11 -->
+            <div class="day-card" data-day="11" data-lat="37.6" data-lng="76.0" data-attractions="day11">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">11</div>
+                        <div class="day-route">
+                            和田 → 喀什
+                            <small>南疆文化中心 · 喀什古城</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">约500km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">喀什古城 · 艾提尕尔清真寺<small>南疆文化中心，维吾尔风情</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">喀什市区酒店<small>选择丰富，建议住在古城附近方便游览</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">南疆文化</span>
+                        <span class="tag">喀什古城</span>
+                        <span class="tag">维吾尔风情</span>
+                        <span class="tag">边防证提醒</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">第四阶段：北疆天山廊道 (Day 12-16)</div>
+
+            <!-- Day 12 -->
+            <div class="day-card" data-day="12" data-lat="41.1" data-lng="80.3" data-attractions="day12">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">12</div>
+                        <div class="day-route">
+                            喀什 → 阿克苏
+                            <small>阿图什天门 · 巴楚红海湾</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">约460km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card phase">
+                            <div class="info-label">🚩 第四阶段：北疆天山廊道</div>
+                            <div class="info-text">行程：1952公里 | 核心：独库公路、巴音布鲁克、吐鲁番</div>
+                        </div>
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 沿途景观</div>
+                            <div class="info-text">阿图什天门 · 巴楚红海湾<small>自然奇观，湿地风光</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">阿克苏市区酒店<small>设施完善，为明日库车行程做准备</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">过渡日</span>
+                        <span class="tag">自然奇观</span>
+                        <span class="tag">湿地风光</span>
+                        <span class="tag">行程缓冲</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 13 -->
+            <div class="day-card" data-day="13" data-lat="41.7" data-lng="82.9" data-attractions="day13">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">13</div>
+                        <div class="day-route">
+                            阿克苏 → 库车
+                            <small>库车王府 · 库车大寺 · 克孜尔千佛洞</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">约250km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">库车王府 · 库车大寺<small>龟兹文化代表，维吾尔建筑艺术</small></div>
+                        </div>
+                        <div class="info-card tips">
+                            <div class="info-label">📝 行程提示</div>
+                            <div class="info-text">克孜尔千佛洞需绕行<small>如时间充裕可前往，中国最早佛教石窟</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">龟兹文化</span>
+                        <span class="tag">佛教艺术</span>
+                        <span class="tag">短途日</span>
+                        <span class="tag">独库起点</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 14 -->
+            <div class="day-card" data-day="14" data-lat="42.8" data-lng="84.1" data-attractions="day14">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">14</div>
+                        <div class="day-route">
+                            库车 → 巴音布鲁克
+                            <small>独库公路南段 · 铁力买提达坂 · 九曲十八弯</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">约260km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心体验</div>
+                            <div class="info-text">独库公路南段 · 巴音布鲁克草原<small>从火红峡谷到高山草原，景观巨变</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">巴音布鲁克镇<small>住宿条件有限，提前预订，价格较高</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">独库公路</span>
+                        <span class="tag">景观大道</span>
+                        <span class="tag">高山草原</span>
+                        <span class="tag">九曲落日</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 15 -->
+            <div class="day-card" data-day="15" data-lat="44.4" data-lng="85.0" data-attractions="day15">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">15</div>
+                        <div class="day-route">
+                            巴音布鲁克 → 奎屯
+                            <small>独库公路北段 · 乔尔玛 · 哈希勒根达坂</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">约300km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心体验</div>
+                            <div class="info-text">独库公路北段<small>穿越哈希勒根达坂，向筑路英雄致敬</small></div>
+                        </div>
+                        <div class="info-card tips">
+                            <div class="info-label">⚠️ 路况提示</div>
+                            <div class="info-text">独库公路天气多变<small>海拔变化大，注意防寒保暖，检查车辆制动</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">独库公路</span>
+                        <span class="tag">天山穿越</span>
+                        <span class="tag">气候多变</span>
+                        <span class="tag">英雄之路</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 16 -->
+            <div class="day-card" data-day="16" data-lat="42.8" data-lng="93.5" data-attractions="day16">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">16</div>
+                        <div class="day-route">
+                            奎屯 → 吐鲁番
+                            <small>火焰山 · 坎儿井 · 交河故城</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">约400km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">火焰山 · 坎儿井 · 交河故城<small>酷热与绿洲文明，古代水利奇迹</small></div>
+                        </div>
+                        <div class="info-card tips">
+                            <div class="info-label">🌡️ 气候提醒</div>
+                            <div class="info-text">吐鲁番夏季炎热<small>注意防暑降温，补充水分，避免正午户外活动</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">炎热气候</span>
+                        <span class="tag">绿洲文明</span>
+                        <span class="tag">古代遗址</span>
+                        <span class="tag">防暑降温</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">第五阶段：内蒙草原与归程 (Day 17-20)</div>
+
+            <!-- Day 17 -->
+            <div class="day-card" data-day="17" data-lat="41.9" data-lng="101.1" data-attractions="day17">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">17</div>
+                        <div class="day-route">
+                            吐鲁番 → 额济纳旗
+                            <small>G7京新高速 · 穿越戈壁 · 进入内蒙古</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge long">约820km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card phase">
+                            <div class="info-label">🚩 第五阶段：内蒙草原与归程</div>
+                            <div class="info-text">行程：2408公里 | 核心：额济纳胡杨林、大同云冈石窟</div>
+                        </div>
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 行程特点</div>
+                            <div class="info-text">G7京新高速穿越<small>世界最长沙漠高速公路，戈壁景观</small></div>
+                        </div>
+                        <div class="info-card warning">
+                            <div class="info-label">⚠️ 长途提示</div>
+                            <div class="info-text">超长距离驾驶日<small>注意休息，补充能量，保持专注</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">G7高速</span>
+                        <span class="tag">超长里程</span>
+                        <span class="tag">戈壁穿越</span>
+                        <span class="tag">进入内蒙</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 18 -->
+            <div class="day-card" data-day="18" data-lat="40.7" data-lng="107.4" data-attractions="day18">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">18</div>
+                        <div class="day-route">
+                            额济纳旗 → 巴彦淖尔
+                            <small>胡杨林 · 草原过渡 · 河套平原</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge long">约680km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 核心景点</div>
+                            <div class="info-text">额济纳胡杨林<small>秋季为金色盛宴，其他季节为绿色景观</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">巴彦淖尔市区酒店<small">河套平原农业区，住宿选择较多</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">胡杨林</span>
+                        <span class="tag">草原过渡</span>
+                        <span class="tag">河套平原</span>
+                        <span class="tag">农业区</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 19 -->
+            <div class="day-card" data-day="19" data-lat="39.8" data-lng="111.2" data-attractions="day19">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number">19</div>
+                        <div class="day-route">
+                            巴彦淖尔 → 大同
+                            <small>草原到中原过渡 · 历史文化名城</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge">约480km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 文化过渡</div>
+                            <div class="info-text">从草原进入中原文化区<small>感受地理与文化环境的明显变化</small></div>
+                        </div>
+                        <div class="info-card hotel">
+                            <div class="info-label">🏨 住宿推荐</div>
+                            <div class="info-text">大同市区酒店<small>历史文化名城，住宿选择丰富</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">文化过渡</span>
+                        <span class="tag">历史文化</span>
+                        <span class="tag">中原门户</span>
+                        <span class="tag">行程尾声</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 20 -->
+            <div class="day-card" data-day="20" data-lat="34.6" data-lng="112.4" data-attractions="day20">
+                <div class="day-header">
+                    <div class="day-info">
+                        <div class="day-number" style="background:#4caf50">20</div>
+                        <div class="day-route">
+                            大同 → 太原 → 洛阳
+                            <small>🏁 凯旋归家 · 云冈石窟 · 8656公里圆满</small>
+                        </div>
+                    </div>
+                    <div class="distance-badge long">695km</div>
+                </div>
+                <div class="day-content">
+                    <div class="content-grid">
+                        <div class="info-card spot">
+                            <div class="info-label">🏞️ 收官景点</div>
+                            <div class="info-text">云冈石窟<small>中国四大石窟之一，佛教艺术宝库</small></div>
+                        </div>
+                        <div class="info-card" style="background:#e8f5e9;border-color:#4caf50">
+                            <div class="info-label">🎉 行程结束</div>
+                            <div class="info-text">8656公里征程圆满完成！<small>大同→太原277km→洛阳418km，平安归家</small></div>
+                        </div>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">二广高速</span>
+                        <span class="tag">凯旋!</span>
+                        <span class="tag">圆满结束</span>
+                        <span class="tag">平安归家</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="attractions-sidebar" id="attractions-sidebar">
+                <div class="attractions-title">Day 1 景点简介</div>
+                <div id="attractions-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增：高德地图路书区域 -->
+    <div class="gaode-roadbook-container">
+        <div class="roadbook-title">
+            <span>🗺️ 高德地图路书导航</span>
+        </div>
+        <iframe 
+            src="https://amap.com/roadbook/6983e36b98179410c20fee6a" 
+            class="roadbook-frame"
+            allowfullscreen>
+        </iframe>
+        <a href="https://amap.com/roadbook/6983e36b98179410c20fee6a" target="_blank" class="roadbook-link">
+            📍 点击在新窗口中打开高德地图路书
+        </a>
+        <div class="roadbook-note">
+            ⚠️ 注意：高德地图路书为第三方服务，如无法显示请确保网络连接正常<br>
+            🚗 路书包含：详细导航、里程计算、预计时间、途经点等信息
+        </div>
+    </div>
+
+    <!-- 预算弹窗 -->
+    <div class="budget-modal" id="budget-modal">
+        <div class="budget-content">
+            <div class="budget-header">
+                <h2>💰 费用预算明细</h2>
+                <div class="subtitle">摩托车旅行 · 20天8,656公里</div>
+                <div class="budget-close" id="budget-close">×</div>
+            </div>
+            <div class="budget-body">
+                <!-- 预算内容保持不变 -->
+                <div class="budget-total">
+                    <div class="budget-total-value">￥9,597</div>
+                    <div class="budget-total-label">总预算</div>
+                    <div class="budget-total-detail">摩托车油费：0.3元/km × 8,656km</div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="budget-item-left">
+                        <div class="budget-icon fuel">⛽</div>
+                        <div>
+                            <div class="budget-category">油费</div>
+                            <div class="budget-category-desc">摩托车0.3元/km × 8,656km</div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">￥2,597</div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="budget-item-left">
+                        <div class="budget-icon hotel">🏨</div>
+                        <div>
+                            <div class="budget-category">住宿</div>
+                            <div class="budget-category-desc">20天 × 150元/天</div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">￥3,000</div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="budget-item-left">
+                        <div class="budget-icon food">🍜</div>
+                        <div>
+                            <div class="budget-category">餐饮</div>
+                            <div class="budget-category-desc">100元/天 × 20天</div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">￥2,000</div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="budget-item-left">
+                        <div class="budget-icon ticket">🎫</div>
+                        <div>
+                            <div class="budget-category">景点门票</div>
+                            <div class="budget-category-desc">主要景点门票费用</div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">￥1,000</div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="budget-item-left">
+                        <div class="budget-icon maintenance">🔧</div>
+                        <div>
+                            <div class="budget-category">车辆保养</div>
+                            <div class="budget-category-desc">机油、链条、刹车等</div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">￥800</div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="budget-item-left">
+                        <div class="budget-icon gear">🛡️</div>
+                        <div>
+                            <div class="budget-category">装备损耗</div>
+                            <div class="budget-category-desc">头盔、骑行服、手套等</div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">￥500</div>
+                </div>
+
+                <div class="budget-item">
+                    <div class="budget-item-left">
+                        <div class="budget-icon emergency">⚠️</div>
+                        <div>
+                            <div class="budget-category">应急备用</div>
+                            <div class="budget-category-desc">意外情况备用金</div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">￥700</div>
+                </div>
+
+                <div class="budget-note">
+                    <strong>备注：</strong>此预算为预估费用，实际支出可能因个人消费习惯、油价波动、住宿标准等因素有所变化。建议准备10-20%的额外备用金。<br><br>
+                    <strong>特别提示：</strong>无人区穿越建议增加卫星通讯设备租赁费用（约500-1000元）。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 完整的20天景点数据（无图片）
+        const attractionsData = {
+            day1: [
+                {
+                    name: "药王山",
+                    desc: "孙思邈隐居地，中国四大药王山之一，道教圣地，石刻艺术宝库。山上保存有自北朝以来的大量摩崖造像和历代碑刻，其中明代镌刻的《千金宝要》、《海上方》碑石收录了孙思邈的重要药方。",
+                    features: "特色：道教文化圣地、孙思邈纪念地、古代石刻艺术、自然风光秀丽。游览建议：预留2-3小时，可请导游讲解石刻文化。",
+                    tags: ["道教圣地", "历史古迹", "石刻艺术", "自然风光"],
+                    coordinates: [35.0819, 109.0603]
+                },
+                {
+                    name: "陈炉古镇",
+                    desc: "千年陶瓷古镇，北方青瓷发源地，保存完好的古窑遗址。古镇制瓷历史超过1400年，是宋元以后耀州窑唯一延续生产的窑场，被誉为'东方陶瓷古镇'。",
+                    features: "特色：千年制瓷历史、北方青瓷发源地、古窑遗址群、陶瓷文化体验。游览建议：参观古窑遗址，体验陶瓷制作，品尝当地农家菜。",
+                    tags: ["古镇", "陶瓷文化", "手工艺", "历史遗址"],
+                    coordinates: [35.2167, 109.1833]
+                }
+            ],
+            day2: [
+                {
+                    name: "六盘山国家森林公园",
+                    desc: "红军长征翻越的最后一座大山，风景壮丽，生物多样性丰富。公园内的小南川景区流水潺潺，有'小九寨'之誉；凉殿峡则是成吉思汗曾屯兵的避暑胜地。",
+                    features: "特色：红色旅游圣地、长征纪念地、生物多样性、避暑胜地。游览建议：可结合红色教育参观，夏季避暑效果极佳。",
+                    tags: ["国家公园", "红色旅游", "自然风光", "避暑"],
+                    coordinates: [35.5333, 106.2333]
+                }
+            ],
+            day3: [
+                {
+                    name: "黄河铁桥（中山桥）",
+                    desc: "黄河上第一座永久性桥梁，百年历史，兰州地标建筑。建于1907年，由德国公司承建，所有建材从德国海运至天津，再转运至兰州。",
+                    features: "特色：百年桥梁、黄河风光、城市地标、历史见证。游览建议：傍晚时分最佳，可欣赏黄河落日和桥梁夜景。",
+                    tags: ["百年桥梁", "黄河风光", "城市地标", "历史建筑"],
+                    coordinates: [36.0639, 103.8212]
+                }
+            ],
+            day4: [
+                {
+                    name: "青海湖",
+                    desc: "中国最大内陆咸水湖，面积4583平方公里，高原蓝宝石。环湖周长约360公里，湖水清澈蔚蓝，夏季湖畔油菜花盛开，形成蓝黄相间的绝美画卷。",
+                    features: "特色：高原湖泊、自然奇观、摄影圣地、环湖骑行。游览建议：环湖西路风景最佳，黑马河是观赏日出的经典位置。",
+                    tags: ["高原湖泊", "自然奇观", "摄影圣地", "骑行天堂"],
+                    coordinates: [36.6204, 100.2000]
+                },
+                {
+                    name: "茶卡盐湖",
+                    desc: "天空之镜，中国最美盐湖，湖面如镜倒映天空。盐层厚度4-8米，最深处达10米，富含钠、钾、镁、锂等多种矿物质。",
+                    features: "特色：盐湖景观、天空之镜、网红打卡、倒影摄影。游览建议：晴天前往效果最佳，可租借鞋套进入湖中拍照。",
+                    tags: ["盐湖", "天空之镜", "网红打卡", "摄影点"],
+                    coordinates: [36.7986, 99.0798]
+                }
+            ],
+            day5: [
+                {
+                    name: "大柴旦翡翠湖",
+                    desc: "戈壁中的翡翠宝石，盐湖呈现翠绿色，宛如翡翠。由多个大小不一的盐池组成，因含钾镁锂等金属元素和卤化物，盐床呈现淡青、翠绿或深蓝交替。",
+                    features: "特色：盐湖景观、翡翠色彩、自然奇观、戈壁明珠。游览建议：无人机航拍效果极佳，不同盐池颜色各异。",
+                    tags: ["盐湖", "翡翠色彩", "自然奇观", "戈壁明珠"],
+                    coordinates: [37.8486, 95.3614]
+                },
+                {
+                    name: "南八仙雅丹地貌",
+                    desc: "世界最大雅丹地貌群，风蚀形成的奇特景观。面积约2.1万平方公里，平均海拔3260米，是迄今国内发现最大的风蚀土林群。",
+                    features: "特色：雅丹地貌、地质奇观、无人区、风蚀景观。安全提示：勿深入无人区，易迷失方向，注意防风防晒。",
+                    tags: ["雅丹地貌", "地质奇观", "无人区", "自然雕塑"],
+                    coordinates: [38.2667, 94.0000]
+                }
+            ],
+            day6: [
+                {
+                    name: "315国道U型公路",
+                    desc: "网红打卡公路，笔直通天，U型起伏极具视觉冲击。位于G315国道757-758里程碑处，因路面随地势起伏形似字母U而得名。",
+                    features: "特色：网红公路、摄影圣地、戈壁风光、视觉冲击。安全提示：严禁在路面中央拍照，过往车辆车速极快。",
+                    tags: ["网红公路", "摄影圣地", "戈壁风光", "视觉冲击"],
+                    coordinates: [38.1667, 93.8333]
+                },
+                {
+                    name: "俄博梁雅丹",
+                    desc: "火星地貌，中国最像火星的地方，雅丹地貌集中区。面积达2.15万平方公里，是国内最大的雅丹地貌群，也是世界最大、最典型的雅丹景观之一。",
+                    features: "特色：雅丹地貌、火星景观、地质奇观、摄影圣地。游览建议：需驾驶四驱车辆进入，配备向导，备足物资。",
+                    tags: ["雅丹地貌", "火星景观", "地质奇观", "摄影圣地"],
+                    coordinates: [38.4333, 92.3167]
+                }
+            ],
+            day7: [
+                {
+                    name: "茫崖翡翠湖",
+                    desc: "比大柴旦更纯净的翡翠湖，免费开放，色彩更加鲜艳。面积约26平方公里，是一个富饶而美丽的人工盐湖，已经成为自驾游打卡的热门景点。",
+                    features: "特色：盐湖景观、翡翠色彩、自然纯净、免费开放。游览建议：人少景美，适合静心欣赏，注意保护环境。",
+                    tags: ["盐湖", "翡翠色彩", "自然纯净", "免费景点"],
+                    coordinates: [38.2667, 90.8333]
+                },
+                {
+                    name: "艾肯泉（恶魔之眼）",
+                    desc: "地热喷泉，含硫量高，周围寸草不生，形似恶魔之眼。泉眼周围硫磺矿物质长期沉淀，形成红褐色、金黄色、铁锈色等色彩斑斓的圆圈。",
+                    features: "特色：地热奇观、恶魔之眼、地质公园、硫磺喷泉。安全提示：泉水温度高，含硫量高，不可靠近或接触。",
+                    tags: ["地热奇观", "恶魔之眼", "地质公园", "自然奇观"],
+                    coordinates: [38.1833, 90.6333]
+                }
+            ],
+            day8: [
+                {
+                    name: "塔克拉玛干沙漠公路",
+                    desc: "世界最长流动沙漠公路，贯穿死亡之海的生命线。南北贯穿塔克拉玛干沙漠，全长522公里，其中流动沙漠段长446公里。",
+                    features: "特色：沙漠公路、世界之最、工程奇迹、浩瀚沙海。驾驶提示：检查车况，备足油料，注意防风沙，避免高温时段行驶。",
+                    tags: ["沙漠公路", "世界之最", "工程奇迹", "沙海景观"],
+                    coordinates: [37.0667, 83.6500]
+                }
+            ],
+            day9: [
+                {
+                    name: "和田玉石巴扎",
+                    desc: "中国最大玉石交易市场，和田玉原石和工艺品集散地。每周五、日最热闹，可以看到各种品质的和田玉原料、成品及加工过程。",
+                    features: "特色：玉石市场、购物天堂、和田玉、手工艺品。购物提示：不懂玉慎买高价品，可购买小件纪念品，注意辨别真伪。",
+                    tags: ["玉石市场", "购物天堂", "和田玉", "手工艺品"],
+                    coordinates: [37.1125, 79.9136]
+                }
+            ],
+            day10: [
+                {
+                    name: "玉龙喀什河",
+                    desc: "和田玉原生矿产地，河床中可以捡到玉石籽料。发源于昆仑山北坡，全长513公里，以盛产和田白玉籽料而闻名，又称白玉河。",
+                    features: "特色：玉石产地、河流风光、捡玉体验、昆仑山水。体验提示：捡玉需运气，重在体验过程，注意安全勿深入河道。",
+                    tags: ["玉石产地", "河流风光", "捡玉体验", "昆仑山"],
+                    coordinates: [37.2000, 79.8333]
+                },
+                {
+                    name: "和田博物馆",
+                    desc: "展示和田地区历史、文化和玉石文化。馆藏文物9066件，珍贵文物559件，包括尼雅遗址出土的汉代文物和各个时期的和田玉器。",
+                    features: "特色：博物馆、历史文化、玉石文化、免费参观。参观建议：可系统了解和田历史，周一闭馆，需携带身份证。",
+                    tags: ["博物馆", "历史文化", "玉石文化", "免费参观"],
+                    coordinates: [37.1089, 79.9211]
+                }
+            ],
+            day11: [
+                {
+                    name: "喀什古城",
+                    desc: "南疆文化中心，中国唯一以伊斯兰文化为特色的迷宫式城市街区。面积4.25平方公里，居民12.68万人，是国家5A级旅游景区。",
+                    features: "特色：维吾尔风情、迷宫街区、伊斯兰文化、手工艺品。游览建议：可逛手工艺品街，品尝当地美食，感受慢生活节奏。",
+                    tags: ["古城", "维吾尔风情", "伊斯兰文化", "手工艺品"],
+                    coordinates: [39.4700, 75.9900]
+                },
+                {
+                    name: "艾提尕尔清真寺",
+                    desc: "新疆最大的清真寺，中亚伊斯兰教建筑艺术的典范。始建于1442年，占地25亩，可容纳近万人同时做礼拜，是喀什的地标性建筑。",
+                    features: "特色：伊斯兰建筑、宗教圣地、文化地标、历史遗迹。参观提示：尊重宗教习俗，非穆斯林不可进入礼拜殿，女性需着装得体。",
+                    tags: ["清真寺", "伊斯兰建筑", "宗教圣地", "文化地标"],
+                    coordinates: [39.4747, 75.9894]
+                }
+            ],
+            day12: [
+                {
+                    name: "阿图什天门",
+                    desc: "天然形成的石拱门，世界最高的天然石拱门之一。高约457米，宽约100米，厚度无法丈量，1932年美国记者首次发现并报道。",
+                    features: "特色：自然奇观、石拱门、地质景观、摄影点。游览建议：需徒步约3公里，有一定海拔爬升，需备足水和食物。",
+                    tags: ["自然奇观", "石拱门", "地质景观", "摄影点"],
+                    coordinates: [39.7000, 76.1000]
+                }
+            ],
+            day13: [
+                {
+                    name: "库车王府",
+                    desc: "龟兹文化代表，清代库车王居住的府邸，维吾尔建筑艺术。始建于1759年，融合中原地区和伊斯兰风格，内有龟兹博物馆。",
+                    features: "特色：龟兹文化、王府建筑、维吾尔艺术、历史遗迹。参观建议：可了解十二代库车王历史，欣赏维吾尔建筑特色。",
+                    tags: ["王府", "龟兹文化", "维吾尔建筑", "历史遗迹"],
+                    coordinates: [41.7167, 82.9667]
+                },
+                {
+                    name: "库车大寺",
+                    desc: "新疆第二大清真寺，伊斯兰教在龟兹地区传播的见证。始建于15世纪，1923年重建，可容纳5000人礼拜，建筑宏伟壮观。",
+                    features: "特色：清真寺、伊斯兰建筑、宗教文化、历史见证。参观提示：尊重宗教场所规定，保持安静，女性需包头巾。",
+                    tags: ["清真寺", "伊斯兰建筑", "宗教文化", "历史见证"],
+                    coordinates: [41.7167, 82.9500]
+                }
+            ],
+            day14: [
+                {
+                    name: "独库公路南段",
+                    desc: "从库车到巴音布鲁克，翻越铁力买提达坂，景观从峡谷到草原。全长约260公里，海拔从1000米升至3000米以上，沿途经历四季变化。",
+                    features: "特色：景观大道、峡谷草原、气候垂直变化、骑行天堂。驾驶提示：路况复杂，注意落石，夏季也可能遇到冰雪路段。",
+                    tags: ["独库公路", "景观大道", "峡谷草原", "骑行天堂"],
+                    coordinates: [42.2000, 84.5000]
+                },
+                {
+                    name: "巴音布鲁克草原",
+                    desc: "中国第二大草原，天山山脉中的高山牧场，九曲十八弯。面积约2.3万平方公里，平均海拔2500米，是新疆最重要的畜牧业基地之一。",
+                    features: "特色：高山草原、九曲十八弯、天鹅湖、落日美景。游览建议：傍晚拍摄九曲十八弯落日最佳，注意防寒保暖。",
+                    tags: ["草原", "高山牧场", "九曲十八弯", "摄影圣地"],
+                    coordinates: [42.8333, 84.1667]
+                }
+            ],
+            day15: [
+                {
+                    name: "独库公路北段",
+                    desc: "从巴音布鲁克到奎屯，穿越哈希勒根达坂，向筑路英雄致敬。全长约300公里，经过乔尔玛烈士陵园，纪念为修建公路牺牲的168名官兵。",
+                    features: "特色：英雄之路、天山穿越、气候多变、筑路精神。参观建议：参观乔尔玛烈士陵园，了解筑路历史，缅怀英烈。",
+                    tags: ["独库公路", "英雄之路", "天山穿越", "气候多变"],
+                    coordinates: [43.5000, 85.0000]
+                }
+            ],
+            day16: [
+                {
+                    name: "火焰山",
+                    desc: "《西游记》中的火焰山，夏季地表温度可达70℃以上。东西长约100公里，南北宽约10公里，平均海拔500米，主峰海拔831米。",
+                    features: "特色：炎热气候、西游记文化、红色山体、自然奇观。游览建议：清晨或傍晚前往，避免正午高温，注意防暑降温。",
+                    tags: ["火焰山", "炎热气候", "西游记文化", "自然奇观"],
+                    coordinates: [42.8667, 89.5167]
+                },
+                {
+                    name: "坎儿井",
+                    desc: "古代新疆人民创造的地下水利工程，与长城、大运河并称古代三大工程。吐鲁番现有坎儿井1100多条，总长度约5000公里。",
+                    features: "特色：古代水利、工程奇迹、绿洲文明、智慧结晶。参观建议：可参观坎儿井博物馆，了解这项伟大工程的原理和历史。",
+                    tags: ["坎儿井", "古代水利", "工程奇迹", "绿洲文明"],
+                    coordinates: [42.9667, 89.1833]
+                }
+            ],
+            day17: [
+                {
+                    name: "G7京新高速",
+                    desc: "世界最长沙漠高速公路，连接北京和乌鲁木齐，穿越戈壁沙漠。全长2540公里，其中沙漠路段约930公里，2017年7月全线贯通。",
+                    features: "特色：沙漠高速、世界之最、戈壁景观、长途驾驶。驾驶提示：服务区间隔较长，提前加油，注意横风，保持安全车距。",
+                    tags: ["G7高速", "沙漠高速", "戈壁景观", "长途驾驶"],
+                    coordinates: [41.5000, 100.0000]
+                }
+            ],
+            day18: [
+                {
+                    name: "额济纳胡杨林",
+                    desc: "世界仅存三大胡杨林之一，秋季呈现金色盛宴。面积约39万亩，保护区内现有胡杨树约44万亩，是全球仅存的三大原始胡杨林之一。",
+                    features: "特色：胡杨林、秋季美景、金色盛宴、摄影天堂。最佳时间：9月下旬至10月中旬，黄金观赏期仅20天左右。",
+                    tags: ["胡杨林", "秋季美景", "金色盛宴", "摄影天堂"],
+                    coordinates: [41.9667, 101.0667]
+                }
+            ],
+            day19: [
+                {
+                    name: "大同古城",
+                    desc: "历史文化名城，北魏都城，明代九边重镇之一。城墙周长7.24公里，面积3.28平方公里，现存城墙为明代在北魏平城基础上增筑而成。",
+                    features: "特色：历史文化、古城风貌、北魏文化、九边重镇。游览建议：可骑自行车环游古城墙，参观华严寺、善化寺等古建筑。",
+                    tags: ["古城", "历史文化", "北魏文化", "九边重镇"],
+                    coordinates: [40.0833, 113.3000]
+                }
+            ],
+            day20: [
+                {
+                    name: "云冈石窟",
+                    desc: "中国四大石窟之一，世界文化遗产，佛教艺术宝库。现存主要洞窟45个，造像51000余尊，代表了公元5-6世纪中国佛教艺术的最高成就。",
+                    features: "特色：佛教艺术、石窟文化、世界遗产、雕刻艺术。参观建议：预留3-4小时，可请讲解员，重点参观第5-20窟。",
+                    tags: ["石窟", "佛教艺术", "世界遗产", "雕刻艺术"],
+                    coordinates: [40.1094, 113.1222]
+                }
+            ]
+        };
+
+        // 存储景点标记的数组
+        let attractionMarkers = [];
+
+        // 初始化地图
+        const map = L.map('map', {
+            center: [38.0, 95.0],
+            zoom: 5,
+            zoomControl: false,
+            worldCopyJump: true  // 修复路线切断问题
+        });
+
+        L.control.zoom({position: 'bottomright'}).addTo(map);
+
+        // 使用地图瓦片
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19,
+            noWrap: false  // 允许地图瓦片重复
+        }).addTo(map);
+
+        // 完整的20天路线坐标（按顺序排列）
+        const allCoords = [
+            // 第一阶段：陕甘黄土高原段 (蓝色)
+            {lat: 34.9, lng: 108.9, day: 1, phase: 1}, // 铜川
+            {lat: 35.58, lng: 104.62, day: 2, phase: 1}, // 定西
+            {lat: 36.6, lng: 101.8, day: 3, phase: 1}, // 西宁
+            
+            // 第二阶段：青藏高原与无人区 (紫色)
+            {lat: 36.4, lng: 99.0, day: 4, phase: 2}, // 茶卡镇
+            {lat: 37.3, lng: 95.3, day: 5, phase: 2}, // 大柴旦
+            {lat: 38.3, lng: 90.9, day: 6, phase: 2}, // 茫崖
+            {lat: 38.9, lng: 85.5, day: 7, phase: 2}, // 若羌
+            
+            // 第三阶段：南疆沙漠风情 (橙色)
+            {lat: 37.1, lng: 82.7, day: 8, phase: 3}, // 民丰
+            {lat: 37.1, lng: 79.9, day: 9, phase: 3}, // 和田
+            {lat: 37.1, lng: 79.9, day: 10, phase: 3}, // 和田(休整)
+            {lat: 37.6, lng: 76.0, day: 11, phase: 3}, // 喀什
+            
+            // 第四阶段：北疆天山廊道 (绿色)
+            {lat: 41.1, lng: 80.3, day: 12, phase: 4}, // 阿克苏
+            {lat: 41.7, lng: 82.9, day: 13, phase: 4}, // 库车
+            {lat: 42.8, lng: 84.1, day: 14, phase: 4}, // 巴音布鲁克
+            {lat: 44.4, lng: 85.0, day: 15, phase: 4}, // 奎屯
+            {lat: 42.8, lng: 93.5, day: 16, phase: 4}, // 吐鲁番
+            
+            // 第五阶段：内蒙草原与归程 (红色)
+            {lat: 41.9, lng: 101.1, day: 17, phase: 5}, // 额济纳旗
+            {lat: 40.7, lng: 107.4, day: 18, phase: 5}, // 巴彦淖尔
+            {lat: 39.8, lng: 111.2, day: 19, phase: 5}, // 大同
+            {lat: 34.6, lng: 112.4, day: 20, phase: 5} // 洛阳
+        ];
+
+        // 按阶段绘制路线 - 修复连接问题
+        const phaseColors = {
+            1: '#4fc3f7', // 蓝色
+            2: '#9c27b0', // 紫色
+            3: '#ff9800', // 橙色
+            4: '#4caf50', // 绿色
+            5: '#f44336' // 红色
+        };
+
+        // 首先绘制完整的灰色虚线路线（显示全程连接）
+        const allPoints = allCoords.map(coord => [coord.lat, coord.lng]);
+        L.polyline(allPoints, {
+            color: '#78909c',
+            weight: 2,
+            opacity: 0.5,
+            dashArray: '10, 10',
+            lineCap: 'round',
+            lineJoin: 'round'
+        }).addTo(map);
+
+        // 按阶段绘制彩色实线
+        for (let phase = 1; phase <= 5; phase++) {
+            const phaseCoords = allCoords
+                .filter(coord => coord.phase === phase)
+                .map(coord => [coord.lat, coord.lng]);
+            
+            if (phaseCoords.length > 1) {
+                L.polyline(phaseCoords, {
+                    color: phaseColors[phase],
+                    weight: 4,
+                    opacity: 0.8,
+                    lineCap: 'round',
+                    lineJoin: 'round'
+                }).addTo(map);
+            }
+        }
+
+        // 特别修复阶段之间的连接点
+        // 3-4点连接（西宁→茶卡镇）
+        L.polyline([[36.6, 101.8], [36.4, 99.0]], {
+            color: '#78909c',
+            weight: 3,
+            opacity: 0.6,
+            dashArray: '5, 5',
+            lineCap: 'round'
+        }).addTo(map);
+
+        // 7-8点连接（若羌→民丰）
+        L.polyline([[38.9, 85.5], [37.1, 82.7]], {
+            color: '#78909c',
+            weight: 3,
+            opacity: 0.6,
+            dashArray: '5, 5',
+            lineCap: 'round'
+        }).addTo(map);
+
+        // 11-12点连接（喀什→阿克苏）
+        L.polyline([[37.6, 76.0], [41.1, 80.3]], {
+            color: '#78909c',
+            weight: 3,
+            opacity: 0.6,
+            dashArray: '5, 5',
+            lineCap: 'round'
+        }).addTo(map);
+
+        // 16-17点连接（吐鲁番→额济纳旗）
+        L.polyline([[42.8, 93.5], [41.9, 101.1]], {
+            color: '#78909c',
+            weight: 3,
+            opacity: 0.6,
+            dashArray: '5, 5',
+            lineCap: 'round'
+        }).addTo(map);
+
+        // 添加所有天数标记
+        allCoords.forEach(coord => {
+            let color = phaseColors[coord.phase];
+            if (coord.day === 20) color = '#4caf50';
+
+            const icon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background:${color};width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:12px;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.3);">${coord.day}</div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+
+            L.marker([coord.lat, coord.lng], {icon}).addTo(map)
+                .bindPopup(`<div style="font-weight:bold;color:${color};margin-bottom:5px;">Day ${coord.day}</div>
+                           <div style="font-size:12px;">阶段 ${coord.phase}<br>点击左侧查看详情</div>`);
+        });
+
+        // 设置地图视野
+        const bounds = L.latLngBounds(allCoords.map(coord => [coord.lat, coord.lng]));
+        map.fitBounds(bounds, {padding: [50, 50]});
+
+        // 渲染景点卡片
+        function renderAttractions(day) {
+            const container = document.getElementById('attractions-container');
+            const title = document.querySelector('.attractions-title');
+            
+            title.textContent = `Day ${day} 景点简介`;
+            container.innerHTML = '';
+            
+            const attractions = attractionsData[`day${day}`];
+            
+            if (attractions && attractions.length > 0) {
+                attractions.forEach(attraction => {
+                    const card = document.createElement('div');
+                    card.className = 'attraction-card';
+                    
+                    card.innerHTML = `
+                        <div class="attraction-name">${attraction.name}</div>
+                        <div class="attraction-desc">${attraction.desc}</div>
+                        ${attraction.features ? `<div class="attraction-features"><strong>🏆 特色与提示：</strong>${attraction.features}</div>` : ''}
+                        <div class="attraction-tags">
+                            ${attraction.tags.map(tag => `<span class="attraction-tag">${tag}</span>`).join('')}
+                        </div>
+                        <button class="show-on-map-btn" data-lat="${attraction.coordinates[0]}" data-lng="${attraction.coordinates[1]}" data-name="${attraction.name}">
+                            🗺️ 在地图上查看
+                        </button>
+                    `;
+                    
+                    container.appendChild(card);
+                });
+                
+                document.querySelectorAll('.show-on-map-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const lat = parseFloat(this.dataset.lat);
+                        const lng = parseFloat(this.dataset.lng);
+                        const name = this.dataset.name;
+                        showAttractionOnMap(lat, lng, name);
+                    });
+                });
+            } else {
+                container.innerHTML = `
+                    <div class="no-attractions">
+                        🛣️ 今日主要路段行驶<br>
+                        <small>该路段以自然风光和公路景观为主，建议欣赏沿途戈壁/高原/山脉景色</small>
+                    </div>
+                `;
+            }
+        }
+
+        // 在地图上显示景点
+        function showAttractionOnMap(lat, lng, name) {
+            clearAttractionMarkers();
+            
+            const attractionIcon = L.divIcon({
+                className: 'attraction-marker',
+                html: `<div style="background:#ff9800;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:14px;border:3px solid white;box-shadow:0 3px 15px rgba(0,0,0,0.4);">★</div>`,
+                iconSize: [36, 36],
+                iconAnchor: [18, 18]
+            });
+            
+            const marker = L.marker([lat, lng], {icon: attractionIcon})
+                .addTo(map)
+                .bindPopup(`<b style="color:#ff9800;">${name}</b><br>点击左侧景点卡片查看详细信息`)
+                .openPopup();
+            
+            attractionMarkers.push(marker);
+            
+            map.flyTo([lat, lng], 10, {duration: 1.5});
+            
+            const rangeCircle = L.circle([lat, lng], {
+                color: '#ff9800',
+                fillColor: '#ff9800',
+                fillOpacity: 0.1,
+                radius: 5000
+            }).addTo(map);
+            
+            attractionMarkers.push(rangeCircle);
+        }
+
+        // 清除景点标记
+        function clearAttractionMarkers() {
+            attractionMarkers.forEach(marker => {
+                if (marker.remove) marker.remove();
+            });
+            attractionMarkers = [];
+        }
+
+        // 卡片交互
+        document.querySelectorAll('.day-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.day-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+
+                const day = parseInt(this.dataset.day);
+                const coord = allCoords.find(d => d.day === day);
+                
+                renderAttractions(day);
+                
+                if (coord) {
+                    map.flyTo([coord.lat, coord.lng], 7, {duration: 1.2});
+                }
+
+                this.scrollIntoView({behavior: 'smooth', block: 'center'});
+            });
+        });
+
+        // 初始渲染第一天景点
+        renderAttractions(1);
+
+        // 预算弹窗交互
+        const budgetModal = document.getElementById('budget-modal');
+        const budgetTrigger = document.getElementById('budget-trigger');
+        const budgetClose = document.getElementById('budget-close');
+
+        budgetTrigger.addEventListener('click', function() {
+            budgetModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        budgetClose.addEventListener('click', function() {
+            budgetModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+
+        budgetModal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                budgetModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && budgetModal.classList.contains('active')) {
+                budgetModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // 添加地图控制
+        L.control.scale({position: 'bottomleft'}).addTo(map);
+    </script>
+</body>
+</html>

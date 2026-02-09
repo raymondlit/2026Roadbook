@@ -8,7 +8,6 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
-        /* 保持原有的CSS样式不变 */
         :root {
             --primary: #4fc3f7;
             --primary-light: #e1f5fe;
@@ -116,68 +115,6 @@
             font-weight: 400;
         }
 
-        /* 新增：高德路书容器样式 */
-        .gaode-roadbook-container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 20px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            border: 1px solid #e1f5fe;
-        }
-        
-        .roadbook-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--primary-dark);
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid var(--primary-light);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .roadbook-title::before {
-            content: '🗺️';
-            font-size: 18px;
-        }
-        
-        .roadbook-frame {
-            width: 100%;
-            height: 500px;
-            border: none;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        
-        .roadbook-link {
-            display: block;
-            text-align: center;
-            margin-top: 15px;
-            padding: 12px;
-            background: linear-gradient(135deg, #4fc3f7 0%, #0288d1 100%);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-        
-        .roadbook-link:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
-        }
-        
-        .roadbook-note {
-            font-size: 12px;
-            color: var(--text-light);
-            text-align: center;
-            margin-top: 10px;
-            line-height: 1.5;
-        }
-
         /* 路线说明板块 */
         .route-summary-panel {
             background: white;
@@ -265,6 +202,107 @@
             margin-top: 5px;
         }
 
+        /* 高德路书板块 - 新增样式 */
+        .gaode-roadbook-panel {
+            background: linear-gradient(135deg, #ff8a00 0%, #ff5252 100%);
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            max-width: 1200px;
+            border: 1px solid #ff8a00;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gaode-roadbook-panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 1px, transparent 1px);
+            background-size: 25px 25px;
+            opacity: 0.2;
+        }
+        
+        .roadbook-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .roadbook-icon {
+            font-size: 32px;
+            margin-right: 15px;
+            background: rgba(255,255,255,0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .roadbook-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .roadbook-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+        
+        .roadbook-desc {
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            position: relative;
+            padding-left: 20px;
+            border-left: 3px solid rgba(255,255,255,0.3);
+        }
+        
+        .roadbook-link {
+            display: inline-block;
+            background: white;
+            color: #ff8a00;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .roadbook-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            background: #fff8e1;
+            color: #ff6d00;
+        }
+        
+        .roadbook-link::after {
+            content: '→';
+            margin-left: 8px;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+        
+        .roadbook-link:hover::after {
+            transform: translateX(5px);
+        }
+
         .phase-indicator {
             display: flex;
             justify-content: center;
@@ -287,7 +325,7 @@
 
         .main-container { 
             display: flex; 
-            height: calc(100vh - 340px);
+            height: calc(100vh - 400px);
             max-width: 1400px;
             margin: 0 auto;
         }
@@ -805,12 +843,8 @@
             .route-phases {
                 flex-direction: column;
             }
-            .gaode-roadbook-container {
-                margin: 20px;
-                padding: 15px;
-            }
-            .roadbook-frame {
-                height: 400px;
+            .gaode-roadbook-panel {
+                margin: 20px 15px;
             }
         }
 
@@ -856,16 +890,22 @@
             .route-stats {
                 grid-template-columns: repeat(2, 1fr);
             }
-            .gaode-roadbook-container {
-                margin: 15px;
-                padding: 12px;
+            .roadbook-header {
+                flex-direction: column;
+                text-align: center;
             }
-            .roadbook-frame {
-                height: 300px;
+            .roadbook-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
             }
-            .roadbook-link {
-                font-size: 14px;
-                padding: 10px;
+            .roadbook-desc {
+                padding-left: 0;
+                border-left: none;
+                padding-top: 10px;
+                border-top: 2px solid rgba(255,255,255,0.3);
+            }
+            .gaode-roadbook-panel {
+                padding: 20px 15px;
             }
         }
     </style>
@@ -988,6 +1028,23 @@
                 <div class="route-stat-label">最高海拔</div>
             </div>
         </div>
+    </div>
+
+    <!-- 新增：高德路书板块 -->
+    <div class="gaode-roadbook-panel">
+        <div class="roadbook-header">
+            <div class="roadbook-icon">🗺️</div>
+            <div>
+                <div class="roadbook-title">详细地图路书</div>
+                <div class="roadbook-subtitle">#千里之行，始于路书#</div>
+            </div>
+        </div>
+        <div class="roadbook-desc">
+            我在高德地图分享了一个路书，记载着一段难忘的旅程。或许这段行程已经成为回忆，或许美好的行程即将开始，愿你能体验我的视野，跟随心灵的方向，追逐梦想的远方。
+        </div>
+        <a href="http://amap.com/roadbook/6983e36b98179410c20fee6a" target="_blank" class="roadbook-link">
+            请点击链接查看路书
+        </a>
     </div>
 
     <div class="main-container">
@@ -1675,25 +1732,6 @@
         </div>
     </div>
 
-    <!-- 新增：高德地图路书区域 -->
-    <div class="gaode-roadbook-container">
-        <div class="roadbook-title">
-            <span>🗺️ 高德地图路书导航</span>
-        </div>
-        <iframe 
-            src="https://amap.com/roadbook/6983e36b98179410c20fee6a" 
-            class="roadbook-frame"
-            allowfullscreen>
-        </iframe>
-        <a href="https://amap.com/roadbook/6983e36b98179410c20fee6a" target="_blank" class="roadbook-link">
-            📍 点击在新窗口中打开高德地图路书
-        </a>
-        <div class="roadbook-note">
-            ⚠️ 注意：高德地图路书为第三方服务，如无法显示请确保网络连接正常<br>
-            🚗 路书包含：详细导航、里程计算、预计时间、途经点等信息
-        </div>
-    </div>
-
     <!-- 预算弹窗 -->
     <div class="budget-modal" id="budget-modal">
         <div class="budget-content">
@@ -1814,6 +1852,7 @@
                     coordinates: [35.2167, 109.1833]
                 }
             ],
+            // ... 其他天的景点数据保持不变 ...
             day2: [
                 {
                     name: "六盘山国家森林公园",
